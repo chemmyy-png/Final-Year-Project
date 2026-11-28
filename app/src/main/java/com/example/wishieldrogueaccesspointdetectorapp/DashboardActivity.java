@@ -85,7 +85,13 @@ public class DashboardActivity extends AppCompatActivity
     @Override
     protected void onStart() {
         super.onStart();
-        scanner.start();
+        try {
+            if (scanner != null) {
+                scanner.start();
+            }
+        } catch (Exception e) {
+            android.util.Log.e("DashboardActivity", "Error starting scanner: " + e.getMessage());
+        }
 
         // The initial scan has to happen after scanner.start() has registered
         // the broadcast receiver — kicking it off in onCreate would race the
@@ -103,7 +109,13 @@ public class DashboardActivity extends AppCompatActivity
     @Override
     protected void onStop() {
         super.onStop();
-        scanner.stop();
+        try {
+            if (scanner != null) {
+                scanner.stop();
+            }
+        } catch (Exception e) {
+            android.util.Log.e("DashboardActivity", "Error stopping scanner: " + e.getMessage());
+        }
     }
 
     // ------------------------------------------------------------------
@@ -231,88 +243,73 @@ public class DashboardActivity extends AppCompatActivity
 
     @Override
     public void onShowReasons(AccessPoint ap) {
-        android.app.Dialog dialog = new android.app.Dialog(this);
-        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-        dialog.setContentView(R.layout.dialog_security_block);
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_network_reasons, null);
+
+        TextView titleView = dialogView.findViewById(R.id.dialogTitle);
+        TextView badgeView = dialogView.findViewById(R.id.dialogBadge);
+        TextView bssidVendorView = dialogView.findViewById(R.id.dialogBssidVendor);
+        TextView securityView = dialogView.findViewById(R.id.dialogSecurity);
+        TextView bandView = dialogView.findViewById(R.id.dialogBand);
+        TextView signalView = dialogView.findViewById(R.id.dialogSignal);
+        TextView reasonsView = dialogView.findViewById(R.id.dialogReasons);
+        android.widget.ImageView iconView = dialogView.findViewById(R.id.dialogIcon);
+        MaterialButton closeBtn = dialogView.findViewById(R.id.dialogCloseButton);
+
+        titleView.setText(ap.getDisplaySsid());
+        bssidVendorView.setText(getString(R.string.bssid_vendor_format, ap.bssid, ap.vendor));
+        securityView.setText(ap.getSecurityLabel());
+        bandView.setText(ap.getBand());
+        signalView.setText(getString(R.string.signal_dbm, ap.level));
+
+        int accent;
+        int badgeBackground;
+        String badgeText;
+
+        switch (ap.verdict) {
+            case ROGUE:
+                accent = ContextCompat.getColor(this, R.color.status_red);
+                badgeBackground = R.drawable.badge_revoked_background;
+                badgeText = getString(R.string.revoke_access);
+                break;
+            case SUSPICIOUS:
+                accent = ContextCompat.getColor(this, R.color.status_yellow);
+                badgeBackground = R.drawable.badge_warning_background;
+                badgeText = getString(R.string.badge_suspicious);
+                break;
+            default:
+                accent = ContextCompat.getColor(this, R.color.status_green);
+                badgeBackground = R.drawable.badge_safe_background;
+                badgeText = getString(R.string.badge_safe);
+        }
+
+        badgeView.setText(badgeText);
+        badgeView.setTextColor(accent);
+        badgeView.setBackgroundResource(badgeBackground);
+        iconView.setImageTintList(android.content.res.ColorStateList.valueOf(accent));
+
+        StringBuilder body = new StringBuilder();
+        if (ap.reasons.isEmpty()) {
+            body.append(getString(R.string.no_findings));
+        } else {
+            for (int i = 0; i < ap.reasons.size(); i++) {
+                if (i > 0) {
+                    body.append("\n\n");
+                }
+                body.append("• ").append(ap.reasons.get(i));
+            }
+        }
+        reasonsView.setText(body.toString());
+
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
 
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(
                     new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
 
-        boolean isSafe = ap.verdict == Verdict.SAFE;
-
-        // Short, concise summary breakdown
-        StringBuilder body = new StringBuilder();
-        body.append("Network: ").append(ap.getDisplaySsid()).append("\n")
-                .append("Security: ").append(ap.getSecurityLabel()).append(" (").append(ap.getBand()).append(")\n")
-                .append("Vendor: ").append(ap.vendor).append("\n\n");
-
-        if (ap.reasons != null && !ap.reasons.isEmpty()) {
-            body.append(isSafe ? "Safety Highlights:\n" : "Why Flagged:\n");
-            for (int i = 0; i < ap.reasons.size(); i++) {
-                if (i > 0) {
-                    body.append("\n");
-                }
-                body.append("• ").append(ap.reasons.get(i));
-            }
-        } else {
-            body.append(isSafe ? "Safe network. Protected with password encryption." : "Flagged network.");
-        }
-
-        // Bind using the exact XML IDs
-        ImageView ivDialogIcon = dialog.findViewById(R.id.ivDialogIcon);
-        TextView tvDialogTitle = dialog.findViewById(R.id.tvDialogTitle);
-        TextView tvDetails = dialog.findViewById(R.id.tvThreatDetails);
-        com.google.android.material.button.MaterialButton btnKeepBlocked = dialog.findViewById(R.id.btnKeepBlocked);
-        TextView tvOverrideConnect = dialog.findViewById(R.id.tvOverrideConnect);
-
-        if (tvDialogTitle != null) {
-            tvDialogTitle.setText(isSafe ? "Network Verified" : "Security Warning");
-            tvDialogTitle.setTextColor(ContextCompat.getColor(this,
-                    isSafe ? R.color.status_green : R.color.status_red));
-        }
-
-        if (ivDialogIcon != null) {
-            ivDialogIcon.setImageResource(isSafe ? R.drawable.transparent_3 : R.drawable.transparent_2);
-            ivDialogIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(this, isSafe ? R.color.status_green : R.color.status_red)));
-            ivDialogIcon.setBackgroundColor(isSafe ? 0x1A22C55E : 0x1AEF4444);
-        }
-
-        if (tvDetails != null) {
-            tvDetails.setText(body.toString());
-        }
-
-        if (btnKeepBlocked != null) {
-            if (isSafe) {
-                btnKeepBlocked.setText("Connect to Network");
-                btnKeepBlocked.setOnClickListener(v -> {
-                    dialog.dismiss();
-                    onConnect(ap);
-                });
-            } else {
-                btnKeepBlocked.setText("Keep Blocked (Recommended)");
-                btnKeepBlocked.setOnClickListener(v -> {
-                    dialog.dismiss();
-                    Toast.makeText(this, "Connection safely prevented.", Toast.LENGTH_SHORT).show();
-                });
-            }
-        }
-
-        if (tvOverrideConnect != null) {
-            if (isSafe) {
-                tvOverrideConnect.setText("Close");
-                tvOverrideConnect.setOnClickListener(v -> dialog.dismiss());
-            } else {
-                tvOverrideConnect.setText("Connect Anyway (Override Warning)");
-                tvOverrideConnect.setOnClickListener(v -> {
-                    dialog.dismiss();
-                    Toast.makeText(this, "Proceeding with override...", Toast.LENGTH_SHORT).show();
-                    onConnect(ap);
-                });
-            }
-        }
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
     }

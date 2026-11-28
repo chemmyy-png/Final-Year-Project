@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/card_background_rounded"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- Header Section: Icon + Title & Badge -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/dialogIcon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/filter_tab_background"
+            android:contentDescription="@string/cd_network_icon"
+            android:padding="8dp"
+            app:srcCompat="@drawable/transparent_1"
+            app:tint="@color/status_blue" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_toEndOf="@id/dialogIcon"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/dialogTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/inter_18pt_bold"
+                    android:maxLines="1"
+                    android:textColor="@color/white_text"
+                    android:textSize="18sp"
+                    tools:text="WIFI A1" />
+
+                <TextView
+                    android:id="@+id/dialogBadge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/badge_safe_background"
+                    android:fontFamily="@font/inter_18pt_bold"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp"
+                    android:textColor="@color/status_green"
+                    android:textSize="11sp"
+                    tools:text="SAFE" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/dialogBssidVendor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_18pt_medium"
+                android:textColor="@color/secondary_white"
+                android:textSize="12sp"
+                tools:text="ec:74:d7:c3:10:82 (Unknown)" />
+        </LinearLayout>
+    </RelativeLayout>
+
+    <!-- Network Quick Stats Row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/filter_tab_background"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/network_security_label"
+                android:textColor="@color/secondary_white"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dialogSecurity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_18pt_bold"
+                android:textColor="@color/white_text"
+                android:textSize="13sp"
+                tools:text="Open" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/network_band_label"
+                android:textColor="@color/secondary_white"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dialogBand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_18pt_bold"
+                android:textColor="@color/white_text"
+                android:textSize="13sp"
+                tools:text="5 GHz" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/network_signal_label"
+                android:textColor="@color/secondary_white"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/dialogSignal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_18pt_bold"
+                android:textColor="@color/white_text"
+                android:textSize="13sp"
+                tools:text="-67 dBm" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Scrollable Reasons Container -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/dialogReasons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_18pt_medium"
+                android:lineSpacingExtra="4dp"
+                android:textColor="@color/white_text"
+                android:textSize="13sp"
+                tools:text="• 3 access points broadcast the name..." />
+
+            <TextView
+                android:id="@+id/dialogDisclaimer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/inter_18pt_regular"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/heuristic_disclaimer"
+                android:textColor="#9CA3AF"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Dismiss Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/dialogCloseButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/primary_blue"
+        android:fontFamily="@font/inter_18pt_bold"
+        android:text="@string/dialog_dismiss"
+        android:textAllCaps="false"
+        android:textColor="@color/white_text"
+        app:cornerRadius="12dp" />
+
+</LinearLayout>

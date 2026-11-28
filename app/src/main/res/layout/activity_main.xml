@@ -17,8 +17,8 @@
         android:layout_width="85dp"
         android:layout_height="85dp"
         android:layout_marginBottom="25dp"
-        android:background="@drawable/icon_rounded_box"
-        android:src="@drawable/icon_transparent" />
+        android:contentDescription="@string/cd_app_logo"
+        android:src="@drawable/wishiled_icon" />
 
     <TextView
         android:id="@+id/titleApp"

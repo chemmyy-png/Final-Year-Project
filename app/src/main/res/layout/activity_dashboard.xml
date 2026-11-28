@@ -15,24 +15,25 @@
     android:padding="20dp">
 
     <!-- Header Section -->
+
+    <!-- Summary Statistics Section -->
+
     <LinearLayout
         android:id="@+id/headerSection"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        tools:layout_editor_absoluteX="16dp">
 
         <ImageView
             android:id="@+id/logoIcon"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@drawable/icon_rounded_box"
             android:contentDescription="@string/cd_app_logo"
-            android:padding="12dp"
-            app:srcCompat="@drawable/icon_transparent"
-            app:tint="@color/white_text" />
+            app:srcCompat="@drawable/wishiled_icon" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -58,7 +59,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Summary Statistics Section -->
     <LinearLayout
         android:id="@+id/statsSection"
         android:layout_width="match_parent"

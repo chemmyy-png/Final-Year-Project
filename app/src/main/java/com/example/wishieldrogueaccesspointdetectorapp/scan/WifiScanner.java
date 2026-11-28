@@ -131,13 +131,18 @@ public class WifiScanner {
         if (receiverRegistered) {
             return;
         }
-        IntentFilter filter = new IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
-        // RECEIVER_NOT_EXPORTED is required from Android 13 and enforced with a
-        // SecurityException from Android 14. ContextCompat applies an equivalent
-        // guard on older versions, so this one call is correct everywhere.
-        ContextCompat.registerReceiver(context, scanReceiver, filter,
-                ContextCompat.RECEIVER_NOT_EXPORTED);
-        receiverRegistered = true;
+        try {
+            IntentFilter filter = new IntentFilter(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                ContextCompat.registerReceiver(context, scanReceiver, filter,
+                        ContextCompat.RECEIVER_EXPORTED);
+            } else {
+                context.registerReceiver(scanReceiver, filter);
+            }
+            receiverRegistered = true;
+        } catch (Exception e) {
+            android.util.Log.e("WifiScanner", "Error registering receiver: " + e.getMessage());
+        }
     }
 
     public void stop() {
@@ -146,8 +151,8 @@ public class WifiScanner {
         }
         try {
             context.unregisterReceiver(scanReceiver);
-        } catch (IllegalArgumentException ignored) {
-            // Already unregistered — nothing to do.
+        } catch (Exception ignored) {
+            // Already unregistered or error — ignore safely
         }
         receiverRegistered = false;
         scanPending = false;

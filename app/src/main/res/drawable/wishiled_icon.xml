@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Gradient Rounded Square Background -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#0C2D78"
+                android:centerColor="#2B60D8"
+                android:endColor="#5B92FE"
+                android:type="linear" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+
+    <!-- White Shield Vector Icon with exact curve profile -->
+    <item
+        android:top="12dp"
+        android:bottom="12dp"
+        android:left="12dp"
+        android:right="12dp">
+        <vector
+            android:width="80dp"
+            android:height="80dp"
+            android:viewportWidth="100"
+            android:viewportHeight="100">
+            <path
+                android:pathData="M 50,25 C 41,29 33,20 26,22 C 24,23 24,28 25,35 L 25,50 C 25,66 38,77 50,82 C 62,77 75,66 75,50 L 75,35 C 76,28 76,23 74,22 C 67,20 59,29 50,25 Z"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="6.5"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round"
+                android:fillColor="#00000000" />
+        </vector>
+    </item>
+</layer-list>

@@ -46,13 +46,25 @@ public class MainActivity extends AppCompatActivity implements WifiScanner.Liste
     @Override
     protected void onStart() {
         super.onStart();
-        scanner.start();
+        try {
+            if (scanner != null) {
+                scanner.start();
+            }
+        } catch (Exception e) {
+            android.util.Log.e("MainActivity", "Error starting scanner: " + e.getMessage());
+        }
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        scanner.stop();
+        try {
+            if (scanner != null) {
+                scanner.stop();
+            }
+        } catch (Exception e) {
+            android.util.Log.e("MainActivity", "Error stopping scanner: " + e.getMessage());
+        }
     }
 
     // ------------------------------------------------------------------
@@ -137,6 +149,7 @@ public class MainActivity extends AppCompatActivity implements WifiScanner.Liste
 
     private void startIconAnimation() {
         ImageView appIcon = findViewById(R.id.appIcon);
+        if (appIcon == null) return;
         Runnable floating = new Runnable() {
             boolean up = true;
 
