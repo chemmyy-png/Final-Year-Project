@@ -46,20 +46,33 @@
         android:textColor="@color/secondary_white"
         android:textSize="13sp" />
 
-    <!-- Primary Action Button -->
+    <!-- VPN Local Traffic Sinkhole Button -->
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnKeepBlocked"
+        android:id="@+id/btnBlockTraffic"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="20dp"
-        android:backgroundTint="@color/primary_blue"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/status_red"
         android:fontFamily="@font/inter_18pt_bold"
-        android:text="Connect to Network"
+        android:text="@string/btn_enable_shield"
         android:textAllCaps="false"
         android:textColor="@color/white_text"
         app:cornerRadius="12dp" />
 
-    <!-- Secondary Action -->
+    <!-- Open Wi-Fi Settings Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnKeepBlocked"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="@color/primary_blue"
+        android:fontFamily="@font/inter_18pt_bold"
+        android:text="@string/btn_disconnect_settings"
+        android:textAllCaps="false"
+        android:textColor="@color/white_text"
+        app:cornerRadius="12dp" />
+
+    <!-- Secondary Action (Dismiss) -->
     <TextView
         android:id="@+id/tvOverrideConnect"
         android:layout_width="match_parent"
@@ -68,7 +81,7 @@
         android:gravity="center"
         android:padding="6dp"
         android:fontFamily="@font/inter_18pt_medium"
-        android:text="Close"
+        android:text="@string/dialog_dismiss"
         android:textColor="#9CA3AF"
         android:textSize="13sp" />
 

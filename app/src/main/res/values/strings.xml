@@ -38,6 +38,14 @@
     <string name="unsafe_wifi_alert_body">You are connected to \"%1$s\" which has been flagged as %2$s.</string>
     <string name="btn_disconnect_settings">Open Wi-Fi Settings</string>
 
+    <!-- VPN Local Sinkhole Traffic Blocking -->
+    <string name="vpn_block_title">🛡️ Local Traffic Sinkhole</string>
+    <string name="vpn_block_desc">Block all device data transmission on this network via local VpnService.</string>
+    <string name="btn_enable_shield">Activate Traffic Shield (Block Data)</string>
+    <string name="btn_disable_shield">Deactivate Shield (Unblock Data)</string>
+    <string name="shield_active_toast">🛡️ Local VPN Traffic Shield Activated. Network data is now blocked.</string>
+    <string name="shield_inactive_toast">Traffic Shield Deactivated. Internet access restored.</string>
+
     <!-- Content descriptions -->
     <string name="cd_app_logo">WiShield logo</string>
     <string name="cd_network_icon">Network status indicator</string>

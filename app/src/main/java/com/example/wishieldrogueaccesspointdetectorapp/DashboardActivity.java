@@ -23,6 +23,7 @@ import com.example.wishieldrogueaccesspointdetectorapp.model.AccessPoint;
 import com.example.wishieldrogueaccesspointdetectorapp.model.Verdict;
 import com.example.wishieldrogueaccesspointdetectorapp.scan.ScanRepository;
 import com.example.wishieldrogueaccesspointdetectorapp.scan.WifiScanner;
+import com.example.wishieldrogueaccesspointdetectorapp.service.RogueVpnService;
 import com.example.wishieldrogueaccesspointdetectorapp.ui.NetworkAdapter;
 import com.google.android.material.button.MaterialButton;
 
@@ -33,6 +34,7 @@ public class DashboardActivity extends AppCompatActivity
         implements WifiScanner.Listener, NetworkAdapter.OnCardActionListener {
 
     private static final int PERMISSION_REQUEST = 2001;
+    private static final int VPN_REQUEST_CODE = 3001;
 
     private enum Filter { ALL, SAFE, FLAGGED }
 
@@ -43,6 +45,7 @@ public class DashboardActivity extends AppCompatActivity
 
     private List<AccessPoint> allResults = new ArrayList<>();
     private AccessPoint currentlyAlertedAp = null;
+    private AccessPoint pendingVpnAp = null;
 
     private TextView statTotal, statSafe, statFlagged;
     private TextView tabAll, tabSafe, tabFlagged;
@@ -270,6 +273,7 @@ public class DashboardActivity extends AppCompatActivity
         ImageView iconView = dialogView.findViewById(R.id.ivDialogIcon);
         TextView titleView = dialogView.findViewById(R.id.tvDialogTitle);
         TextView detailsView = dialogView.findViewById(R.id.tvThreatDetails);
+        MaterialButton btnBlockTraffic = dialogView.findViewById(R.id.btnBlockTraffic);
         MaterialButton btnAction = dialogView.findViewById(R.id.btnKeepBlocked);
         TextView btnDismiss = dialogView.findViewById(R.id.tvOverrideConnect);
 
@@ -298,6 +302,17 @@ public class DashboardActivity extends AppCompatActivity
         }
 
         detailsView.setText(details.toString());
+
+        if (RogueVpnService.isRunning()) {
+            btnBlockTraffic.setText(R.string.btn_disable_shield);
+            btnBlockTraffic.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, R.color.button_color)));
+            btnBlockTraffic.setOnClickListener(v -> deactivateVpnBlock());
+        } else {
+            btnBlockTraffic.setText(R.string.btn_enable_shield);
+            btnBlockTraffic.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, R.color.status_red)));
+            btnBlockTraffic.setOnClickListener(v -> requestVpnBlock(ap));
+        }
+
         btnAction.setText(R.string.btn_disconnect_settings);
         btnAction.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, R.color.primary_blue)));
         btnAction.setOnClickListener(v -> onConnect(ap));
@@ -315,6 +330,40 @@ public class DashboardActivity extends AppCompatActivity
 
         btnDismiss.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void requestVpnBlock(AccessPoint ap) {
+        pendingVpnAp = ap;
+        Intent vpnPrepareIntent = android.net.VpnService.prepare(this);
+        if (vpnPrepareIntent != null) {
+            startActivityForResult(vpnPrepareIntent, VPN_REQUEST_CODE);
+        } else {
+            activateVpnBlock(ap);
+        }
+    }
+
+    private void activateVpnBlock(AccessPoint ap) {
+        String networkName = ap != null ? ap.getDisplaySsid() : "Unsafe Network";
+        RogueVpnService.startBlocking(this, networkName);
+        Toast.makeText(this, R.string.shield_active_toast, Toast.LENGTH_LONG).show();
+    }
+
+    private void deactivateVpnBlock() {
+        RogueVpnService.stopBlocking(this);
+        Toast.makeText(this, R.string.shield_inactive_toast, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VPN_REQUEST_CODE) {
+            if (resultCode == RESULT_OK) {
+                activateVpnBlock(pendingVpnAp);
+            } else {
+                Toast.makeText(this, "VPN permission is required to block network traffic.", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     private void styleTab(TextView tab, boolean selected) {
