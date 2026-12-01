@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.wishieldrogueaccesspointdetectorapp.detect.RogueDetector;
+import com.example.wishieldrogueaccesspointdetectorapp.detect.SecurityNotificationHelper;
 import com.example.wishieldrogueaccesspointdetectorapp.model.AccessPoint;
 import com.example.wishieldrogueaccesspointdetectorapp.model.Verdict;
 import com.example.wishieldrogueaccesspointdetectorapp.scan.ScanRepository;
@@ -41,6 +42,7 @@ public class DashboardActivity extends AppCompatActivity
     private boolean initialScanPending = true;
 
     private List<AccessPoint> allResults = new ArrayList<>();
+    private AccessPoint currentlyAlertedAp = null;
 
     private TextView statTotal, statSafe, statFlagged;
     private TextView tabAll, tabSafe, tabFlagged;
@@ -227,6 +229,92 @@ public class DashboardActivity extends AppCompatActivity
                     ? getString(R.string.empty_no_scan)
                     : getString(R.string.empty_no_match));
         }
+
+        checkConnectedNetworkAlerts();
+    }
+
+    private void checkConnectedNetworkAlerts() {
+        AccessPoint connectedAp = getConnectedAccessPoint();
+        if (connectedAp != null && connectedAp.verdict != Verdict.SAFE) {
+            SecurityNotificationHelper.sendUnsafeWifiNotification(this, connectedAp);
+
+            if (currentlyAlertedAp == null || !currentlyAlertedAp.bssid.equalsIgnoreCase(connectedAp.bssid)) {
+                currentlyAlertedAp = connectedAp;
+                showUnsafeConnectionDialog(connectedAp);
+            }
+        }
+    }
+
+    private AccessPoint getConnectedAccessPoint() {
+        android.net.wifi.WifiManager wifiManager = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+        if (wifiManager == null || !wifiManager.isWifiEnabled()) {
+            return null;
+        }
+        android.net.wifi.WifiInfo info = wifiManager.getConnectionInfo();
+        if (info == null || info.getBSSID() == null || "<unknown bssid>".equalsIgnoreCase(info.getBSSID())) {
+            return null;
+        }
+        String connectedBssid = info.getBSSID().toLowerCase();
+
+        for (AccessPoint ap : allResults) {
+            if (ap.bssid != null && ap.bssid.equalsIgnoreCase(connectedBssid)) {
+                return ap;
+            }
+        }
+        return null;
+    }
+
+    private void showUnsafeConnectionDialog(AccessPoint ap) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_security_block, null);
+
+        ImageView iconView = dialogView.findViewById(R.id.ivDialogIcon);
+        TextView titleView = dialogView.findViewById(R.id.tvDialogTitle);
+        TextView detailsView = dialogView.findViewById(R.id.tvThreatDetails);
+        MaterialButton btnAction = dialogView.findViewById(R.id.btnKeepBlocked);
+        TextView btnDismiss = dialogView.findViewById(R.id.tvOverrideConnect);
+
+        boolean isRogue = ap.verdict == Verdict.ROGUE;
+        int accentColor = ContextCompat.getColor(this, isRogue ? R.color.status_red : R.color.status_yellow);
+
+        titleView.setText(R.string.unsafe_wifi_alert_title);
+        titleView.setTextColor(accentColor);
+
+        if (iconView != null) {
+            iconView.setImageResource(R.drawable.transparent_2);
+            iconView.setImageTintList(android.content.res.ColorStateList.valueOf(accentColor));
+            iconView.setBackgroundColor(isRogue ? 0x26EF4444 : 0x26F59E0B);
+        }
+
+        StringBuilder details = new StringBuilder();
+        details.append("You are currently connected to \"").append(ap.getDisplaySsid()).append("\".\n\n");
+        details.append("Security Status: ").append(ap.getSecurityLabel()).append(" (").append(ap.verdict.name()).append(")\n\n");
+        if (ap.reasons != null && !ap.reasons.isEmpty()) {
+            details.append("Threat Findings:\n");
+            for (String reason : ap.reasons) {
+                details.append("• ").append(reason).append("\n");
+            }
+        } else {
+            details.append("This network is unencrypted or suspicious.");
+        }
+
+        detailsView.setText(details.toString());
+        btnAction.setText(R.string.btn_disconnect_settings);
+        btnAction.setBackgroundTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(this, R.color.primary_blue)));
+        btnAction.setOnClickListener(v -> onConnect(ap));
+
+        btnDismiss.setText(R.string.dialog_dismiss);
+
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setView(dialogView)
+                .create();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
+
+        btnDismiss.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 
     private void styleTab(TextView tab, boolean selected) {

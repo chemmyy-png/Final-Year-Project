@@ -31,6 +31,13 @@
     <string name="empty_no_scan">No access points yet.\nTap Rescan Network to look around.</string>
     <string name="empty_no_match">Nothing matches this filter.</string>
 
+    <!-- Unsafe Connection Alert Notifications -->
+    <string name="notification_channel_name">WiShield Security Alerts</string>
+    <string name="notification_channel_desc">Alerts when connected to unsafe or rogue Wi-Fi access points</string>
+    <string name="unsafe_wifi_alert_title">⚠️ Connected to Unsafe Wi-Fi</string>
+    <string name="unsafe_wifi_alert_body">You are connected to \"%1$s\" which has been flagged as %2$s.</string>
+    <string name="btn_disconnect_settings">Open Wi-Fi Settings</string>
+
     <!-- Content descriptions -->
     <string name="cd_app_logo">WiShield logo</string>
     <string name="cd_network_icon">Network status indicator</string>
